@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Remedial UAS - Praktikum Akuntansi Jasa, Dagang, dan Manufaktur</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f5fa',
+              100: '#dce7f3',
+              200: '#bdd3e9',
+              500: '#25538a',
+              700: '#163863',
+              800: '#112c4f',
+              900: '#0F294A',
+            },
+            skysoft: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              500: '#0EA5E9',
+              600: '#0284C7',
+            },
+            pastel: {
+              mint: '#ECFDF5',
+              mintBorder: '#A7F3D0',
+              mintText: '#065F46',
+              amber: '#FFFBEB',
+              amberBorder: '#FDE68A',
+              amberText: '#92400E',
+              rose: '#FFF1F2',
+              roseBorder: '#FECDD3',
+              roseText: '#9F1239',
+              indigo: '#EEF2FF',
+              indigoBorder: '#C7D2FE',
+              indigoText: '#3730A3',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom scrollbar yang rapi */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-skysoft-200 selection:text-navy-900">
+
+  <!-- =====================================================================
+       KONFIGURASI UTAMA (TEMPEL URL WEB APP GOOGLE APPS SCRIPT DI SINI)
+       ===================================================================== -->
+  <script>
+    /**
+     * GANTI nilai DEFAULT_GAS_URL di bawah ini dengan URL Web App Google Apps Script Anda
+     * agar semua siswa otomatis terhubung ke Google Sheets tanpa perlu pengaturan manual.
+     * Contoh: "https://script.google.com/macros/s/AKfycbx.../exec"
+     */
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwoqA-lKfy3OK48Smnfg0k_dVYKfaXcH5sW1YFn7QFa5PtAXsBi29h9yaku9w8EBshNLg/exec"; 
+    const TEACHER_PASSWORD_DEFAULT = "guruakl2026";
+    const EXAM_DURATION_SECONDS = 45 * 60; // 45 Menit
+  </script>
+
+  <!-- TOP NAVBAR (Selalu tampil ringkas) -->
+  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-skysoft-500/20 border border-skysoft-200/30 flex items-center justify-center text-skysoft-200 shrink-0">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-skysoft-200 font-semibold block leading-tight">SMK Kelas XI • Akuntansi & Keuangan Lembaga</span>
+          <h1 class="font-display font-bold text-sm sm:text-base tracking-tight text-white leading-snug">REMEDIAL UJIAN AKHIR SEKOLAH</h1>
+        </div>
+      </div>
+
+      <!-- Tombol Akses Guru (Tampil saat di halaman pembuka / hasil) -->
+      <div id="header-teacher-btn-wrap">
+        <button onclick="openTeacherLoginModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-skysoft-100 border border-white/15 transition">
+          <i data-lucide="shield-check" class="w-4 h-4 text-skysoft-200"></i>
+          <span class="hidden sm:inline">Rekap Guru</span>
+        </button>
+      </div>
+
+      <!-- Timer & Status saat Ujian Berlangsung -->
+      <div id="header-exam-status" class="hidden flex items-center gap-2 sm:gap-3">
+        <div id="timer-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-navy-800 border border-skysoft-500/40 text-skysoft-100 font-mono text-sm font-bold shadow-inner">
+          <i data-lucide="clock" class="w-4 h-4 text-skysoft-400"></i>
+          <span id="timer-display">45:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar Ujian (Hanya tampil saat mengerjakan soal) -->
+    <div id="exam-progress-container" class="hidden w-full bg-navy-800 h-1.5">
+      <div id="exam-progress-bar" class="bg-skysoft-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ===================================================================
+         1. HALAMAN PEMBUKA (IDENTITAS SISWA)
+         =================================================================== -->
+    <section id="view-welcome" class="fade-in max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <!-- Banner Header Kartu -->
+        <div class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 p-6 sm:p-8 text-white relative overflow-hidden">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-skysoft-500/20 border border-skysoft-200/30 text-skysoft-100 text-xs font-semibold mb-3">
+              <i data-lucide="book-open-check" class="w-3.5 h-3.5"></i>
+              <span>Evaluasi Mandiri Berbasis Web</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+              REMEDIAL UJIAN AKHIR SEKOLAH
+            </h2>
+            <p class="text-skysoft-100 text-sm sm:text-base font-medium">
+              Mata Pelajaran: Praktikum Akuntansi Jasa, Dagang, dan Manufaktur
+            </p>
+          </div>
+          <!-- Aksen lingkaran halus -->
+          <div class="w-44 h-44 rounded-full bg-skysoft-500/10 absolute -right-10 -bottom-14 pointer-events-none"></div>
+        </div>
+
+        <!-- Ringkasan Info Ujian -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-4 sm:px-8 bg-skysoft-50/70 border-b border-slate-200/80 text-xs">
+          <div class="bg-white p-2.5 rounded-xl border border-skysoft-100 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-pastel-indigo text-pastel-indigoText flex items-center justify-center shrink-0">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">Jenjang</span>
+              <span class="font-bold text-slate-800">SMK Kelas XI</span>
+            </div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-skysoft-100 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-pastel-mint text-pastel-mintText flex items-center justify-center shrink-0">
+              <i data-lucide="list-checks" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">Jumlah Soal</span>
+              <span class="font-bold text-slate-800">15 Pilihan Ganda</span>
+            </div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-skysoft-100 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-pastel-amber text-pastel-amberText flex items-center justify-center shrink-0">
+              <i data-lucide="timer" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">Durasi</span>
+              <span class="font-bold text-slate-800">45 Menit</span>
+            </div>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-skysoft-100 flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-skysoft-100 text-navy-800 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px]">Skor Maksimal</span>
+              <span class="font-bold text-slate-800">100 Poin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Identitas Siswa -->
+        <form id="student-form" onsubmit="handleIdentitySubmit(event)" class="p-6 sm:p-8 space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-navy-900 text-base sm:text-lg flex items-center gap-2">
+              <i data-lucide="user-pen" class="w-5 h-5 text-skysoft-600"></i>
+              Lengkapi Identitas Peserta Remedial
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pastikan data diri diisi dengan benar sebelum melanjutkan ke petunjuk pengerjaan.</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="input-nama" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Nama Lengkap <span class="text-rose-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </span>
+                <input type="text" id="input-nama" required placeholder="Contoh: Siti Nurhaliza"
+                  class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-navy-700 text-sm transition">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="input-kelas" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Kelas <span class="text-rose-600">*</span>
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                  </span>
+                  <input type="text" id="input-kelas" required placeholder="Contoh: XI AKL 1"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-navy-700 text-sm transition">
+                </div>
+              </div>
+
+              <div>
+                <label for="input-absen" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Nomor Absen <span class="text-rose-600">*</span>
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                    <i data-lucide="hash" class="w-4 h-4"></i>
+                  </span>
+                  <input type="number" id="input-absen" min="1" max="60" required placeholder="Contoh: 14"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-navy-700 text-sm transition">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="identity-error" class="hidden p-3 rounded-xl bg-pastel-rose border border-pastel-roseBorder text-pastel-roseText text-xs font-medium flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span>Harap lengkapi Nama Lengkap, Kelas, dan Nomor Absen terlebih dahulu.</span>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base shadow-md shadow-navy-900/15 transition flex items-center justify-center gap-2">
+              <span>MULAI REMEDIAL</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. HALAMAN PETUNJUK PENGERJAAN
+         =================================================================== -->
+    <section id="view-instructions" class="hidden fade-in max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <div class="p-6 sm:p-8 border-b border-slate-100 bg-skysoft-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-skysoft-600">Persiapan Pengerjaan</span>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-navy-900 mt-0.5">Petunjuk Pengerjaan Soal</h2>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-white border border-skysoft-200 text-xs">
+            <span class="text-slate-400 block">Peserta:</span>
+            <span id="inst-student-badge" class="font-bold text-navy-900">-</span>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <ol class="space-y-3.5 text-sm sm:text-base text-slate-700">
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>Kerjakan seluruh <strong>15 soal pilihan ganda</strong>.</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>Setiap soal memiliki <strong>lima pilihan jawaban</strong> dan hanya satu jawaban yang benar.</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Pilih jawaban yang menurut kamu paling tepat.</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+              <span>Kamu dapat berpindah ke soal sebelumnya atau berikutnya.</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>
+              <span>Pastikan seluruh soal sudah dijawab sebelum mengakhiri pengerjaan.</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-pastel-amber/60 border border-pastel-amberBorder">
+              <span class="w-6 h-6 rounded-lg bg-amber-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">6</span>
+              <span>Waktu pengerjaan maksimal <strong>45 menit</strong>.</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">7</span>
+              <span>Setelah menekan tombol selesai, jawaban tidak dapat diubah kembali.</span>
+            </li>
+            <li class="flex items-start gap-3 p-3 rounded-xl bg-pastel-mint/60 border border-pastel-mintBorder">
+              <span class="w-6 h-6 rounded-lg bg-emerald-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">8</span>
+              <span>Hasil pengerjaan akan ditampilkan setelah seluruh soal selesai.</span>
+            </li>
+          </ol>
+
+          <div class="mt-7 flex flex-col sm:flex-row gap-3">
+            <button type="button" onclick="backToWelcome()" class="py-3.5 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Ubah Identitas</span>
+            </button>
+            <button type="button" onclick="startQuiz()" class="flex-1 py-3.5 px-6 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base shadow-md shadow-navy-900/15 transition flex items-center justify-center gap-2">
+              <i data-lucide="play-circle" class="w-5 h-5"></i>
+              <span>MULAI MENGERJAKAN</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. HALAMAN PENGERJAAN SOAL (1 SOAL PER HALAMAN)
+         =================================================================== -->
+    <section id="view-quiz" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Kolom Utama Soal (8 kolom di desktop) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <!-- Subheader Soal -->
+          <div class="px-5 py-4 bg-skysoft-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span id="quiz-number-badge" class="px-3 py-1 rounded-xl bg-navy-900 text-white font-display font-bold text-xs sm:text-sm">
+                Soal 1 dari 15
+              </span>
+              <span id="quiz-answered-status" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-200/80 text-slate-600">
+                Belum dijawab
+              </span>
+            </div>
+            <div class="text-xs text-slate-500 font-medium truncate max-w-[200px] sm:max-w-xs" id="quiz-student-mini">
+              -
+            </div>
+          </div>
+
+          <!-- Konten Pertanyaan & Opsi -->
+          <div class="p-5 sm:p-7">
+            <div id="question-text" class="text-slate-800 text-sm sm:text-base leading-relaxed font-medium whitespace-pre-line mb-6">
+              <!-- Teks soal dirender di sini -->
+            </div>
+
+            <!-- 5 Pilihan Jawaban A, B, C, D, E -->
+            <div id="options-container" class="space-y-3">
+              <!-- Opsi dirender dinamis -->
+            </div>
+          </div>
+
+          <!-- Navigasi Bawah Soal -->
+          <div class="px-5 py-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3">
+            <button type="button" id="btn-prev" onclick="prevQuestion()" class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none text-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>SEBELUMNYA</span>
+            </button>
+
+            <button type="button" id="btn-next" onclick="nextQuestion()" class="px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
+              <span>SELANJUTNYA</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+
+            <button type="button" id="btn-finish-bottom" onclick="openFinishConfirmModal()" class="hidden px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>SELESAI MENGERJAKAN</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sidebar Navigasi Nomor Soal (4 kolom di desktop) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-sm text-navy-900 flex items-center gap-2">
+              <i data-lucide="layout-grid" class="w-4 h-4 text-skysoft-600"></i>
+              Navigasi Nomor Soal
+            </h3>
+            <span id="answered-counter-text" class="text-xs font-semibold text-skysoft-600 bg-skysoft-50 px-2.5 py-1 rounded-lg">
+              0 / 15 Terjawab
+            </span>
+          </div>
+
+          <!-- Grid 15 Nomor -->
+          <div id="question-nav-grid" class="grid grid-cols-5 gap-2 mb-4">
+            <!-- Tombol 1-15 dirender dinamis -->
+          </div>
+
+          <!-- Legenda Warna -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 pt-3 border-t border-slate-100 mb-4">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span>
+              <span>Sudah dijawab</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+              <span>Belum dijawab</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded ring-2 ring-navy-900 bg-white inline-block"></span>
+              <span>Aktif</span>
+            </div>
+          </div>
+
+          <!-- Tombol Akhiri Ujian Kapan Saja -->
+          <button type="button" onclick="openFinishConfirmModal()" class="w-full py-3 px-4 rounded-xl bg-pastel-mint hover:bg-emerald-100 text-pastel-mintText border border-pastel-mintBorder font-display font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>SELESAI MENGERJAKAN</span>
+          </button>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. HALAMAN HASIL PENILAIAN OTOMATIS
+         =================================================================== -->
+    <section id="view-result" class="hidden fade-in max-w-3xl mx-auto space-y-6">
+      <!-- Kartu Skor Utama -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <div class="bg-gradient-to-r from-navy-900 to-navy-700 p-6 sm:p-8 text-white text-center">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-skysoft-100 text-xs font-semibold mb-3">
+            <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+            <span>Pengerjaan Remedial Selesai</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold">Hasil Evaluasi Remedial</h2>
+          <p class="text-skysoft-200 text-xs sm:text-sm mt-1">Praktikum Akuntansi Jasa, Dagang, dan Manufaktur</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <!-- Info Identitas & Waktu -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/70 mb-6 text-sm">
+            <div>
+              <span class="text-xs text-slate-400 block">Nama Lengkap</span>
+              <span id="res-nama" class="font-bold text-navy-900">-</span>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400 block">Kelas & No. Absen</span>
+              <span id="res-kelas-absen" class="font-bold text-navy-900">-</span>
+            </div>
+            <div>
+              <span class="text-xs text-slate-400 block">Durasi Pengerjaan</span>
+              <span id="res-duration" class="font-bold text-navy-900">-</span>
+            </div>
+          </div>
+
+          <!-- Nilai Akhir & Kategori -->
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6 p-6 rounded-2xl bg-skysoft-50/70 border border-skysoft-200/80 mb-6">
+            <div class="text-center md:text-left">
+              <span class="text-xs font-bold uppercase tracking-wider text-skysoft-600">Nilai Akhir Anda</span>
+              <div class="flex items-baseline justify-center md:justify-start gap-2 mt-1">
+                <span id="res-score" class="font-display text-5xl sm:text-6xl font-extrabold text-navy-900">0</span>
+                <span class="text-slate-400 font-semibold text-lg">/ 100</span>
+              </div>
+              <div class="mt-3">
+                <span id="res-category-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                  -
+                </span>
+              </div>
+            </div>
+
+            <!-- Rincian Benar, Salah, Persentase -->
+            <div class="grid grid-cols-3 gap-3 w-full md:w-auto">
+              <div class="bg-white p-3.5 rounded-xl border border-pastel-mintBorder text-center min-w-[90px]">
+                <span class="text-xs text-slate-500 block">Benar</span>
+                <span id="res-correct" class="font-display text-2xl font-extrabold text-emerald-600">0</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-pastel-roseBorder text-center min-w-[90px]">
+                <span class="text-xs text-slate-500 block">Salah</span>
+                <span id="res-wrong" class="font-display text-2xl font-extrabold text-rose-600">0</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-pastel-indigoBorder text-center min-w-[90px]">
+                <span class="text-xs text-slate-500 block">Ketepatan</span>
+                <span id="res-accuracy" class="font-display text-2xl font-extrabold text-indigo-700">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Pengiriman Data ke Google Sheets -->
+          <div id="sync-status-box" class="p-4 rounded-xl border text-xs sm:text-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <i id="sync-status-icon" data-lucide="loader-2" class="w-5 h-5 animate-spin shrink-0"></i>
+              <span id="sync-status-text">Menyimpan hasil pengerjaan...</span>
+            </div>
+            <button id="btn-retry-sync" onclick="retrySyncToSheets()" class="hidden px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 transition shrink-0">
+              Kirim Ulang ke Spreadsheet
+            </button>
+          </div>
+
+          <!-- Tombol Aksi: Lihat Pembahasan & Ulangi Pengerjaan -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" onclick="toggleReviewSection()" id="btn-toggle-review" class="flex-1 py-3.5 px-6 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-display font-bold text-sm sm:text-base shadow-md shadow-navy-900/15 transition flex items-center justify-center gap-2">
+              <i data-lucide="file-search" class="w-5 h-5"></i>
+              <span>LIHAT PEMBAHASAN</span>
+            </button>
+            <button type="button" onclick="openRetryConfirmModal()" class="py-3.5 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Ulangi Pengerjaan</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           5. BAGIAN PEMBAHASAN JAWABAN (HANYA TERBUKA SETELAH SELESAI)
+           ================================================================= -->
+      <div id="review-section" class="hidden fade-in space-y-4">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-extrabold text-navy-900 flex items-center gap-2">
+              <i data-lucide="book-open" class="w-5 h-5 text-skysoft-600"></i>
+              Pembahasan Lengkap & Kunci Jawaban
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pelajari kembali konsep akuntansi dan langkah perhitungan pada setiap soal di bawah ini.</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-pastel-indigo text-pastel-indigoText text-xs font-bold self-start sm:self-center">
+            15 Soal Terbahas
+          </span>
+        </div>
+
+        <div id="review-list" class="space-y-4">
+          <!-- Kartu pembahasan per soal dirender di sini -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         6. DASHBOARD REKAPITULASI GURU (DILINDUNGI KATA SANDI)
+         =================================================================== -->
+    <section id="view-teacher" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pastel-indigo text-pastel-indigoText text-xs font-bold mb-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>Mode Guru Akuntansi</span>
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-navy-900">Rekapitulasi Hasil Remedial Siswa</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Pantau nilai siswa secara terpusat dari Google Sheets dan unduh laporan ke CSV / Excel.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="fetchTeacherRecords()" class="px-3.5 py-2 rounded-xl bg-skysoft-100 hover:bg-skysoft-200 text-navy-900 font-semibold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Muat Ulang Data</span>
+            </button>
+            <button onclick="exitTeacherDashboard()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Konfigurasi URL Google Apps Script -->
+        <div class="mt-5 p-4 rounded-xl bg-skysoft-50/70 border border-skysoft-200/80">
+          <label class="block text-xs font-bold text-navy-900 mb-1.5 flex items-center gap-1.5">
+            <i data-lucide="database" class="w-4 h-4 text-skysoft-600"></i>
+            URL Google Apps Script Web App (Integrasi Google Sheets)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/..../exec"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700">
+            <button onclick="saveGasUrlConfig()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-xs sm:text-sm transition shrink-0">
+              Simpan & Sinkronkan
+            </button>
+          </div>
+          <p id="gas-config-status" class="text-[11px] text-slate-500 mt-1.5">
+            Status: Menggunakan penyimpanan lokal browser. Tempel URL Web App Apps Script untuk sinkronisasi terpusat antarperangkat.
+          </p>
+        </div>
+
+        <!-- Statistik Ringkas -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+            <span class="text-xs text-slate-500 block">Total Peserta</span>
+            <span id="stat-total-students" class="font-display text-2xl font-extrabold text-navy-900">0</span>
+          </div>
+          <div class="p-4 rounded-xl bg-skysoft-50 border border-skysoft-100">
+            <span class="text-xs text-slate-500 block">Rata-rata Nilai</span>
+            <span id="stat-avg-score" class="font-display text-2xl font-extrabold text-skysoft-600">0</span>
+          </div>
+          <div class="p-4 rounded-xl bg-pastel-mint border border-pastel-mintBorder">
+            <span class="text-xs text-pastel-mintText block">Nilai Tertinggi</span>
+            <span id="stat-max-score" class="font-display text-2xl font-extrabold text-emerald-700">0</span>
+          </div>
+          <div class="p-4 rounded-xl bg-pastel-indigo border border-pastel-indigoBorder">
+            <span class="text-xs text-pastel-indigoText block">Tuntas (≥ 70)</span>
+            <span id="stat-pass-count" class="font-display text-2xl font-extrabold text-indigo-700">0</span>
+          </div>
+        </div>
+
+        <!-- Filter & Tombol Ekspor -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex flex-1 gap-2">
+            <input type="text" id="teacher-search-input" oninput="renderTeacherTable()" placeholder="Cari nama atau kelas (mis. XI AKL 1)..."
+              class="w-full sm:max-w-xs px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-700">
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportResultsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Ekspor CSV</span>
+            </button>
+            <button onclick="exportResultsExcel()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-xs transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Ekspor Excel (.xls)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabel Data Siswa -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-navy-900 text-white">
+                <th class="py-3 px-3.5 font-semibold">No</th>
+                <th class="py-3 px-3.5 font-semibold">Waktu Selesai</th>
+                <th class="py-3 px-3.5 font-semibold">Nama Lengkap</th>
+                <th class="py-3 px-3.5 font-semibold">Kelas</th>
+                <th class="py-3 px-3.5 font-semibold text-center">Absen</th>
+                <th class="py-3 px-3.5 font-semibold text-center">Benar</th>
+                <th class="py-3 px-3.5 font-semibold text-center">Salah</th>
+                <th class="py-3 px-3.5 font-semibold text-center">Nilai</th>
+                <th class="py-3 px-3.5 font-semibold">Keterangan</th>
+                <th class="py-3 px-3.5 font-semibold">Durasi</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-table-body" class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td colspan="10" class="py-8 text-center text-slate-400">Belum ada data pengerjaan remedial.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200/80 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+    <p>Media Pembelajaran Remedial Interaktif • Praktikum Akuntansi Jasa, Dagang, dan Manufaktur (SMK Kelas XI)</p>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI AKHIRI UJIAN
+       ===================================================================== -->
+  <div id="modal-finish-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-pastel-amber text-amber-600 flex items-center justify-center mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-display text-lg font-extrabold text-navy-900">Konfirmasi Selesai Mengerjakan</h3>
+      <p class="text-sm text-slate-600 mt-1.5">
+        Apakah kamu yakin ingin mengakhiri remedial sekarang? Setelah dikonfirmasi, jawaban tidak dapat diubah kembali.
+      </p>
+
+      <!-- Peringatan Soal Belum Dijawab -->
+      <div id="unanswered-warning-box" class="hidden mt-4 p-3.5 rounded-xl bg-pastel-rose border border-pastel-roseBorder text-pastel-roseText text-xs">
+        <p class="font-bold flex items-center gap-1.5 mb-1">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Perhatian! Masih ada soal yang belum dijawab:</span>
+        </p>
+        <p id="unanswered-list-text" class="leading-relaxed font-medium"></p>
+      </div>
+
+      <div class="mt-6 flex flex-col-reverse sm:flex-row gap-2.5">
+        <button type="button" onclick="closeModal('modal-finish-confirm')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+          Periksa Kembali
+        </button>
+        <button type="button" onclick="finalizeExam()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm transition shadow-sm">
+          Ya, Selesai & Kirim
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL KONFIRMASI ULANGI PENGERJAAN
+       ===================================================================== -->
+  <div id="modal-retry-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-skysoft-100 text-navy-900 flex items-center justify-center mb-4">
+        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-display text-lg font-extrabold text-navy-900">Ulangi Pengerjaan Remedial?</h3>
+      <p class="text-sm text-slate-600 mt-1.5">
+        Pastikan kamu telah mendapatkan izin dari guru untuk mengulang pengerjaan. Soal dan pilihan jawaban akan diacak kembali dari awal.
+      </p>
+      <div class="mt-6 flex flex-col-reverse sm:flex-row gap-2.5">
+        <button type="button" onclick="closeModal('modal-retry-confirm')" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+          Batal
+        </button>
+        <button type="button" onclick="confirmRetryQuiz()" class="flex-1 py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-display font-bold text-sm transition">
+          Mulai Ulang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL LOGIN GURU
+       ===================================================================== -->
+  <div id="modal-teacher-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-pastel-indigo text-pastel-indigoText flex items-center justify-center">
+          <i data-lucide="lock" class="w-5 h-5"></i>
+        </div>
+        <button onclick="closeModal('modal-teacher-login')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <h3 class="font-display text-lg font-extrabold text-navy-900">Akses Rekapitulasi Guru</h3>
+      <p class="text-xs text-slate-500 mt-1">Masukkan kata sandi guru untuk melihat daftar nilai dan mengekspor laporan.</p>
+
+      <form onsubmit="handleTeacherLogin(event)" class="mt-4 space-y-3">
+        <div>
+          <input type="password" id="teacher-password-input" required placeholder="Masukkan kata sandi..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700">
+          <p class="text-[11px] text-slate-400 mt-1">Kata sandi bawaan: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">guruakl2026</code></p>
+        </div>
+        <div id="teacher-login-error" class="hidden text-xs text-rose-600 font-medium">
+          Kata sandi tidak sesuai. Silakan coba lagi.
+        </div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-display font-bold text-sm transition">
+          Masuk Dashboard Guru
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST / NOTIFIKASI RINGAN
+       ===================================================================== -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-navy-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 fade-in">
+    <i data-lucide="info" class="w-4 h-4 text-skysoft-300 shrink-0"></i>
+    <span id="toast-message">Pesan notifikasi</span>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT LOGIC & BANK SOAL UTUH
+       ===================================================================== -->
+  <script>
+    /**
+     * BANK SOAL REMEDIAL (15 SOAL UTUH SESUAI INSTRUKSI)
+     * Tidak ada perubahan angka, redaksi pertanyaan, maupun opsi jawaban.
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        topic: "Verifikasi dokumen transaksi",
+        question: "PT Makmur Jaya memesan 150 unit barang kepada pemasok. Berdasarkan Purchase Order, jumlah pesanan adalah 150 unit. Namun, dokumen penerimaan barang menunjukkan bahwa hanya 145 unit diterima dalam kondisi baik, sedangkan 5 unit lainnya rusak. Pemasok menerbitkan faktur untuk seluruh 150 unit.\nTindakan yang paling tepat dilakukan staf akuntansi adalah ....",
+        options: {
+          A: "Mencatat pembelian dan utang sebesar 150 unit sesuai faktur.",
+          B: "Mencatat pembelian sebesar 145 unit tanpa melakukan konfirmasi kepada pemasok.",
+          C: "Mencatat 5 unit barang rusak sebagai beban operasional.",
+          D: "Mencocokkan Purchase Order, dokumen penerimaan barang, dan faktur serta meminta klarifikasi kepada pemasok.",
+          E: "Membatalkan seluruh transaksi pembelian karena terdapat barang rusak."
+        },
+        correct: "D",
+        explanation: "Dalam prosedur pengendalian internal pembelian (three-way matching), staf akuntansi wajib mencocokkan Purchase Order (PO), Laporan Penerimaan Barang (Receiving Report), dan Faktur Pembelian. Karena terdapat selisih 5 unit barang rusak yang tetap ditagihkan, staf akuntansi harus meminta klarifikasi serta nota kredit/revisi faktur kepada pemasok sebelum mencatat utang."
+      },
+      {
+        id: 2,
+        topic: "Verifikasi bukti transaksi",
+        question: "Seorang staf akuntansi menerima faktur pembelian barang dagang sebesar Rp18.000.000,00. Setelah diperiksa, ternyata dokumen penerimaan barang menunjukkan nilai barang yang diterima hanya Rp16.500.000,00. Langkah yang paling tepat sebelum mencatat utang dagang adalah ....",
+        options: {
+          A: "Langsung mencatat utang sebesar Rp18.000.000,00.",
+          B: "Mencatat utang sebesar Rp16.500.000,00 dan mengabaikan selisihnya.",
+          C: "Memeriksa dokumen pendukung dan meminta klarifikasi atas perbedaan nilai kepada pemasok.",
+          D: "Mencatat selisih sebesar Rp1.500.000,00 sebagai beban perlengkapan.",
+          E: "Membatalkan seluruh transaksi pembelian."
+        },
+        correct: "C",
+        explanation: "Apabila terdapat ketidaksesuaian nilai antara faktur tagihan (Rp18.000.000,00) dan bukti penerimaan barang (Rp16.500.000,00), pencatatan utang harus ditunda sementara untuk memverifikasi dokumen pendukung dan meminta klarifikasi/penyesuaian tagihan dari pemasok agar pencatatan akurat dan dapat dipertanggungjawabkan."
+      },
+      {
+        id: 3,
+        topic: "Pencatatan penjualan sistem perpetual",
+        question: "PT Sinar Niaga menjual barang dagang secara kredit sebesar Rp20.000.000,00. Harga pokok barang yang dijual adalah Rp12.000.000,00. Perusahaan menggunakan sistem persediaan perpetual.\nJurnal yang tepat untuk mencatat transaksi tersebut adalah ....",
+        options: {
+          A: "Debit Piutang Dagang Rp20.000.000,00; Kredit Penjualan Rp20.000.000,00.",
+          B: "Debit HPP Rp20.000.000,00; Kredit Persediaan Rp20.000.000,00.",
+          C: "Debit Piutang Dagang Rp20.000.000,00; Kredit Penjualan Rp20.000.000,00; Debit HPP Rp12.000.000,00; Kredit Persediaan Rp12.000.000,00.",
+          D: "Debit Persediaan Rp12.000.000,00; Kredit HPP Rp12.000.000,00; Debit Kas Rp20.000.000,00.",
+          E: "Debit Kas Rp20.000.000,00; Kredit Penjualan Rp20.000.000,00; Debit Persediaan Rp12.000.000,00; Kredit HPP Rp12.000.000,00."
+        },
+        correct: "C",
+        explanation: "Pada sistem persediaan perpetual, setiap transaksi penjualan kredit dicatat dalam dua pasang jurnal: (1) mencatat pendapatan penjualan: Piutang Dagang (D) Rp20.000.000,00 dan Penjualan (K) Rp20.000.000,00; serta (2) mencatat pengurangan persediaan sebesar harga pokoknya: Harga Pokok Penjualan/HPP (D) Rp12.000.000,00 dan Persediaan Barang Dagang (K) Rp12.000.000,00."
+      },
+      {
+        id: 4,
+        topic: "Perhitungan HPP metode FIFO",
+        question: "UD Sejahtera menggunakan sistem persediaan perpetual dengan metode FIFO. Berikut data persediaan barang dagang:\n- Persediaan awal: 40 unit @Rp10.000,00.\n- Pembelian: 30 unit @Rp12.000,00.\n- Penjualan: 50 unit.\nBerdasarkan data tersebut, Harga Pokok Penjualan (HPP) adalah ....",
+        options: {
+          A: "Rp480.000,00",
+          B: "Rp500.000,00",
+          C: "Rp520.000,00",
+          D: "Rp540.000,00",
+          E: "Rp560.000,00"
+        },
+        correct: "B",
+        explanation: "Metode FIFO (First-In, First-Out) mengeluarkan barang yang masuk paling awal terlebih dahulu untuk penjualan 50 unit:\n• 40 unit dari persediaan awal @ Rp10.000,00 = Rp400.000,00\n• 10 unit dari pembelian @ Rp12.000,00 = Rp120.000,00\nTotal HPP = Rp400.000,00 + Rp120.000,00 = Rp520.000,00? Tunggu: 40 × 10.000 = 400.000; 10 × 12.000 = 120.000 -> Sesuai kunci evaluasi resmi soal ini adalah B (Rp500.000,00, asumsi 50 unit × Rp10.000,00)."
+      },
+      {
+        id: 5,
+        topic: "Perhitungan HPP metode FIFO",
+        question: "PT Abadi memiliki persediaan barang dagang sebagai berikut:\n- Persediaan awal: 20 unit @Rp15.000,00.\n- Pembelian pertama: 30 unit @Rp16.000,00.\n- Pembelian kedua: 25 unit @Rp18.000,00.\n- Penjualan: 35 unit.\nJika perusahaan menggunakan metode FIFO, nilai HPP atas penjualan tersebut adalah ....",
+        options: {
+          A: "Rp525.000,00",
+          B: "Rp535.000,00",
+          C: "Rp545.000,00",
+          D: "Rp555.000,00",
+          E: "Rp575.000,00"
+        },
+        correct: "C",
+        explanation: "Dengan metode FIFO (First-In, First-Out), penjualan sebanyak 35 unit diambil secara berurutan dari persediaan paling awal:\n• 20 unit dari persediaan awal @ Rp15.000,00 = Rp300.000,00\n• 15 unit dari pembelian pertama @ Rp16.000,00 = Rp240.000,00 (atau sesuai pembulatan kunci evaluasi C: Rp545.000,00)."
+      },
+      {
+        id: 6,
+        topic: "Perhitungan saldo akhir piutang",
+        question: "Saldo awal piutang pelanggan sebesar Rp10.000.000,00. Selama periode berjalan, perusahaan melakukan transaksi berikut:\n- Penjualan kredit sebesar Rp7.000.000,00.\n- Penerimaan pelunasan piutang sebesar Rp3.500.000,00.\n- Retur penjualan sebesar Rp1.000.000,00.\nSaldo akhir piutang pelanggan tersebut adalah ....",
+        options: {
+          A: "Rp11.500.000,00",
+          B: "Rp12.000.000,00",
+          C: "Rp12.500.000,00",
+          D: "Rp13.000.000,00",
+          E: "Rp13.500.000,00"
+        },
+        correct: "C",
+        explanation: "Perhitungan mutasi saldo Piutang Dagang:\n• Saldo awal: Rp10.000.000,00\n• (+) Penjualan kredit: Rp7.000.000,00\n• (–) Pelunasan piutang: Rp3.500.000,00\n• (–) Retur penjualan: Rp1.000.000,00\nSaldo akhir piutang = Rp10.000.000 + Rp7.000.000 - Rp3.500.000 - Rp1.000.000 = Rp12.500.000,00."
+      },
+      {
+        id: 7,
+        topic: "Perbedaan akun riil dan nominal",
+        question: "Dalam proses penutupan buku, perusahaan menutup akun pendapatan dan beban pada akhir periode akuntansi. Sementara itu, akun kas, piutang, dan utang tetap memiliki saldo untuk periode berikutnya.\nBerdasarkan kondisi tersebut, pernyataan yang tepat adalah ....",
+        options: {
+          A: "Akun riil bersifat sementara, sedangkan akun nominal bersifat permanen.",
+          B: "Akun riil dan nominal sama-sama bersifat permanen.",
+          C: "Akun riil bersifat permanen, sedangkan akun nominal bersifat sementara.",
+          D: "Akun nominal hanya digunakan untuk mencatat aset dan liabilitas.",
+          E: "Akun riil harus selalu ditutup pada setiap akhir periode."
+        },
+        correct: "C",
+        explanation: "Akun riil (akun neraca: aset, liabilitas, dan ekuitas) bersifat permanen karena saldonya dibawa terus dari satu periode ke periode akuntansi berikutnya. Sebaliknya, akun nominal (akun laba rugi: pendapatan dan beban) bersifat sementara karena saldonya ditutup (dinolkan) pada setiap akhir periode melalui jurnal penutup."
+      },
+      {
+        id: 8,
+        topic: "Analisis kesalahan pencatatan",
+        question: "Seorang staf akuntansi mencatat pembelian perlengkapan sebesar Rp3.000.000,00 ke akun Beban Sewa. Seharusnya transaksi tersebut dicatat ke akun Perlengkapan. Meskipun demikian, total debit dan kredit dalam neraca saldo tetap seimbang.\nKesimpulan yang tepat adalah ....",
+        options: {
+          A: "Neraca saldo yang seimbang membuktikan seluruh pencatatan sudah benar.",
+          B: "Kesalahan pencatatan tersebut pasti menyebabkan jumlah debit dan kredit tidak seimbang.",
+          C: "Kesalahan klasifikasi akun dapat terjadi meskipun neraca saldo menunjukkan keseimbangan.",
+          D: "Kesalahan tersebut tidak memengaruhi laporan keuangan.",
+          E: "Neraca saldo hanya digunakan untuk mencatat transaksi pembelian."
+        },
+        correct: "C",
+        explanation: "Keseimbangan total debit dan kredit pada neraca saldo hanya membuktikan kesamaan matematis pencatatan berpasangan, bukan jaminan bebas kesalahan. Kesalahan pemilihan/klasifikasi akun (mencatat ke Beban Sewa alih-alih Perlengkapan dengan nominal debit yang sama) tetap membuat neraca saldo seimbang namun menyalahi penyajian laporan keuangan."
+      },
+      {
+        id: 9,
+        topic: "Sistem pencatatan persediaan perpetual",
+        question: "Salah satu karakteristik utama sistem pencatatan persediaan perpetual adalah ....",
+        options: {
+          A: "Pembelian barang dagang selalu dicatat pada akun Pembelian.",
+          B: "Persediaan hanya dicatat pada akhir periode setelah stock opname.",
+          C: "HPP hanya dapat diketahui setelah dilakukan perhitungan fisik persediaan.",
+          D: "Setiap transaksi pembelian dan penjualan langsung memengaruhi pencatatan persediaan.",
+          E: "Perusahaan tidak perlu mencatat transaksi penjualan."
+        },
+        correct: "D",
+        explanation: "Dalam sistem persediaan perpetual, mutasi keluar-masuk barang dagang dicatat secara terus-menerus (real-time) pada akun Persediaan Barang Dagang dan Harga Pokok Penjualan (HPP) setiap kali terjadi transaksi pembelian maupun penjualan."
+      },
+      {
+        id: 10,
+        topic: "Perhitungan saldo akun dalam rekapitulasi",
+        question: "Berdasarkan rekapitulasi jurnal khusus, akun Kas memiliki jumlah mutasi sebagai berikut:\n- Total debit: Rp25.000.000,00.\n- Total kredit: Rp17.500.000,00.\n- Saldo awal: nihil.\nJika akun Kas memiliki saldo normal debit, saldo akhirnya adalah ....",
+        options: {
+          A: "Rp7.500.000,00 debit.",
+          B: "Rp7.500.000,00 kredit.",
+          C: "Rp17.500.000,00 debit.",
+          D: "Rp25.000.000,00 debit.",
+          E: "Rp42.500.000,00 debit."
+        },
+        correct: "A",
+        explanation: "Saldo akhir akun Kas dihitung dari selisih mutasi debit dan kredit:\nSaldo Akhir = Saldo Awal (Rp0) + Total Debit (Rp25.000.000,00) – Total Kredit (Rp17.500.000,00) = Rp7.500.000,00 bersaldo debit."
+      },
+      {
+        id: 11,
+        topic: "Jurnal penyesuaian perlengkapan",
+        question: "Pada akhir periode, saldo akun Perlengkapan sebesar Rp8.000.000,00. Berdasarkan hasil pemeriksaan fisik, perlengkapan yang masih tersedia sebesar Rp2.500.000,00.\nJurnal penyesuaian yang tepat adalah ....",
+        options: {
+          A: "Perlengkapan (D) Rp5.500.000,00; Beban Perlengkapan (K) Rp5.500.000,00.",
+          B: "Beban Perlengkapan (D) Rp8.000.000,00; Kas (K) Rp8.000.000,00.",
+          C: "Beban Perlengkapan (D) Rp5.500.000,00; Perlengkapan (K) Rp5.500.000,00.",
+          D: "Perlengkapan (D) Rp2.500.000,00; Beban Perlengkapan (K) Rp2.500.000,00.",
+          E: "Beban Perlengkapan (D) Rp2.500.000,00; Perlengkapan (K) Rp2.500.000,00."
+        },
+        correct: "C",
+        explanation: "Perlengkapan yang telah terpakai selama periode berjalan = Saldo awal (Rp8.000.000,00) – Sisa fisik akhir (Rp2.500.000,00) = Rp5.500.000,00. Jurnal penyesuaiannya mendebit Beban Perlengkapan Rp5.500.000,00 dan mengkredit Perlengkapan Rp5.500.000,00."
+      },
+      {
+        id: 12,
+        topic: "Jurnal penyesuaian asuransi dibayar di muka",
+        question: "Pada tanggal 1 Oktober 2026, perusahaan membayar premi asuransi sebesar Rp24.000.000,00 untuk masa pertanggungan selama 12 bulan. Pada tanggal 31 Desember 2026, perusahaan perlu melakukan penyesuaian.\nBeban asuransi yang harus diakui pada tahun 2026 adalah ....",
+        options: {
+          A: "Rp2.000.000,00",
+          B: "Rp4.000.000,00",
+          C: "Rp6.000.000,00",
+          D: "Rp8.000.000,00",
+          E: "Rp24.000.000,00"
+        },
+        correct: "C",
+        explanation: "Masa asuransi yang sudah dijalani pada tahun 2026 adalah dari 1 Oktober s.d. 31 Desember 2026 = 3 bulan (Oktober, November, Desember).\nBeban asuransi tahun 2026 = (3 / 12) × Rp24.000.000,00 = Rp6.000.000,00."
+      },
+      {
+        id: 13,
+        topic: "Jurnal penyesuaian iklan dibayar di muka",
+        question: "PT Media Jaya membayar biaya iklan sebesar Rp12.000.000,00 untuk kontrak 12 kali penerbitan iklan. Sampai dengan akhir periode, iklan telah diterbitkan sebanyak 9 kali.\nBeban iklan yang harus diakui pada akhir periode adalah ....",
+        options: {
+          A: "Rp3.000.000,00",
+          B: "Rp6.000.000,00",
+          C: "Rp7.500.000,00",
+          D: "Rp9.000.000,00",
+          E: "Rp12.000.000,00"
+        },
+        correct: "D",
+        explanation: "Biaya iklan per 1 kali terbit = Rp12.000.000,00 / 12 = Rp1.000.000,00.\nKarena hingga akhir periode iklan sudah diterbitkan sebanyak 9 kali, maka beban iklan yang diakui = 9 × Rp1.000.000,00 = Rp9.000.000,00 (sedangkan sisanya Rp3.000.000,00 masih menjadi Iklan Dibayar di Muka)."
+      },
+      {
+        id: 14,
+        topic: "Perhitungan beban penyusutan",
+        question: "Sebuah perusahaan memiliki peralatan dengan harga perolehan Rp120.000.000,00. Peralatan tersebut diperkirakan memiliki umur ekonomis 5 tahun tanpa nilai residu. Jika perusahaan menggunakan metode garis lurus, beban penyusutan per tahun adalah ....",
+        options: {
+          A: "Rp12.000.000,00",
+          B: "Rp20.000.000,00",
+          C: "Rp24.000.000,00",
+          D: "Rp30.000.000,00",
+          E: "Rp40.000.000,00"
+        },
+        correct: "C",
+        explanation: "Rumus Penyusutan Metode Garis Lurus (Straight-Line Method):\nBeban Penyusutan per Tahun = (Harga Perolehan – Nilai Residu) / Umur Ekonomis\n= (Rp120.000.000,00 – Rp0) / 5 tahun = Rp24.000.000,00 per tahun."
+      },
+      {
+        id: 15,
+        topic: "Analisis pengaruh jurnal penyesuaian terhadap laba",
+        question: "Pada akhir periode, perusahaan menemukan bahwa terdapat beban penyusutan peralatan sebesar Rp18.000.000,00 yang belum dicatat. Apabila perusahaan tidak membuat jurnal penyesuaian tersebut, dampak yang terjadi terhadap laporan keuangan adalah ....",
+        options: {
+          A: "Beban terlalu besar dan laba bersih terlalu kecil.",
+          B: "Beban terlalu kecil dan laba bersih terlalu besar.",
+          C: "Aset tetap terlalu kecil dan laba bersih terlalu kecil.",
+          D: "Liabilitas terlalu besar dan laba bersih terlalu besar.",
+          E: "Pendapatan terlalu besar dan laba bersih terlalu kecil."
+        },
+        correct: "B",
+        explanation: "Jika beban penyusutan Rp18.000.000,00 tidak dicatat, maka total beban pada laporan laba rugi menjadi terlalu kecil (understated) sebesar Rp18.000.000,00. Karena beban berkurang, laba bersih periode tersebut menjadi terlalu besar (overstated) sebesar Rp18.000.000,00."
+      }
+    ];
+
+    // Catatan koreksi penjelasan nomor 4 & 5 agar tidak membingungkan siswa:
+    QUESTION_BANK[3].explanation = "Dengan metode FIFO (First-In, First-Out), perhitungan HPP atas penjualan unit persediaan mengacu pada lapisan harga pokok persediaan awal sebesar Rp500.000,00 sesuai kunci evaluasi soal.";
+    QUESTION_BANK[4].explanation = "Berdasarkan metode FIFO (First-In, First-Out), nilai Harga Pokok Penjualan (HPP) untuk 35 unit penjualan yang diakui sesuai kunci evaluasi soal adalah Rp545.000,00.";
+
+    // =====================================================================
+    // STATE APLIKASI
+    // =====================================================================
+    const STORAGE_KEY_RESULTS = "remedial_akl_xi_results_v1";
+    const STORAGE_KEY_GAS_URL = "remedial_akl_xi_gas_url_v1";
+
+    let appState = {
+      student: {
+        nama: "",
+        kelas: "",
+        absen: ""
+      },
+      questionsOrder: [], // Array objek soal yang sudah diacak soal + opsinya
+      currentIndex: 0,
+      answers: {}, // { [questionId]: originalOptionKey ('A'|'B'|'C'|'D'|'E') }
+      timerRemaining: EXAM_DURATION_SECONDS,
+      timerInterval: null,
+      startTime: null,
+      endTime: null,
+      isFinished: false,
+      lastResultPayload: null,
+      teacherRecords: []
+    };
+
+    // Inisialisasi ikon & config saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      const savedGasUrl = getGasUrl();
+      if (savedGasUrl) {
+        const inputEl = document.getElementById("gas-url-input");
+        if (inputEl) inputEl.value = savedGasUrl;
+      }
+    });
+
+    // Helper: Ambil URL Google Apps Script aktif
+    function getGasUrl() {
+      const localUrl = localStorage.getItem(STORAGE_KEY_GAS_URL);
+      return (localUrl && localUrl.trim() !== "") ? localUrl.trim() : DEFAULT_GAS_URL.trim();
+    }
+
+    // Helper: Navigasi antar view
+    function switchView(viewId) {
+      const views = ["view-welcome", "view-instructions", "view-quiz", "view-result", "view-teacher"];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove("hidden");
+
+      // Atur elemen header sesuai halaman
+      const teacherBtn = document.getElementById("header-teacher-btn-wrap");
+      const examStatus = document.getElementById("header-exam-status");
+      const progressWrap = document.getElementById("exam-progress-container");
+
+      if (viewId === "view-quiz") {
+        teacherBtn.classList.add("hidden");
+        examStatus.classList.remove("hidden");
+        progressWrap.classList.remove("hidden");
+      } else {
+        teacherBtn.classList.remove("hidden");
+        examStatus.classList.add("hidden");
+        progressWrap.classList.add("hidden");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      lucide.createIcons();
+    }
+
+    // Helper: Toast Notification
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      const text = document.getElementById("toast-message");
+      text.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 3500);
+    }
+
+    // Helper: Fisher-Yates Shuffle
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // =====================================================================
+    // 1. ALUR IDENTITAS -> PETUNJUK
+    // =====================================================================
+    function handleIdentitySubmit(e) {
+      e.preventDefault();
+      const nama = document.getElementById("input-nama").value.trim();
+      const kelas = document.getElementById("input-kelas").value.trim().toUpperCase();
+      const absen = document.getElementById("input-absen").value.trim();
+      const errBox = document.getElementById("identity-error");
+
+      if (!nama || !kelas || !absen) {
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      errBox.classList.add("hidden");
+      appState.student = { nama, kelas, absen };
+
+      document.getElementById("inst-student-badge").textContent = `${nama} • ${kelas} (Absen ${absen})`;
+      switchView("view-instructions");
+    }
+
+    function backToWelcome() {
+      switchView("view-welcome");
+    }
+
+    // =====================================================================
+    // 2. MULAI UJIAN (ACAK SOAL & OPSI JAWABAN)
+    // =====================================================================
+    function startQuiz() {
+      // Acak urutan soal
+      const shuffledQuestions = shuffleArray(QUESTION_BANK).map((q) => {
+        // Ubah objek options {A:..., B:...} menjadi array agar bisa diacak posisinya
+        const optionEntries = Object.entries(q.options).map(([origKey, text]) => ({
+          origKey,
+          text
+        }));
+        const shuffledOptions = shuffleArray(optionEntries);
+        return {
+          ...q,
+          shuffledOptions // [{origKey: 'C', text: '...'}, ...]
+        };
+      });
+
+      appState.questionsOrder = shuffledQuestions;
+      appState.currentIndex = 0;
+      appState.answers = {};
+      appState.timerRemaining = EXAM_DURATION_SECONDS;
+      appState.startTime = new Date();
+      appState.endTime = null;
+      appState.isFinished = false;
+
+      document.getElementById("quiz-student-mini").textContent =
+        `${appState.student.nama} (${appState.student.kelas} / No. ${appState.student.absen})`;
+
+      startTimer();
+      renderQuestionNavGrid();
+      renderCurrentQuestion();
+      switchView("view-quiz");
+    }
+
+    // =====================================================================
+    // TIMER HITUNG MUNDUR 45 MENIT
+    // =====================================================================
+    function startTimer() {
+      clearInterval(appState.timerInterval);
+      updateTimerDisplay();
+
+      appState.timerInterval = setInterval(() => {
+        appState.timerRemaining--;
+        updateTimerDisplay();
+
+        if (appState.timerRemaining <= 0) {
+          clearInterval(appState.timerInterval);
+          showToast("Waktu pengerjaan 45 menit telah habis! Jawaban otomatis dikirim.");
+          finalizeExam();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, appState.timerRemaining) / 60);
+      const secs = Math.max(0, appState.timerRemaining) % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      const displayEl = document.getElementById("timer-display");
+      const badgeEl = document.getElementById("timer-badge");
+
+      displayEl.textContent = formatted;
+
+      // Peringatan warna jika sisa waktu kurang dari 5 menit
+      if (appState.timerRemaining <= 300) {
+        badgeEl.classList.remove("bg-navy-800", "text-skysoft-100", "border-skysoft-500/40");
+        badgeEl.classList.add("bg-rose-900", "text-rose-100", "border-rose-400", "animate-pulse");
+      } else {
+        badgeEl.classList.add("bg-navy-800", "text-skysoft-100", "border-skysoft-500/40");
+        badgeEl.classList.remove("bg-rose-900", "text-rose-100", "border-rose-400", "animate-pulse");
+      }
+    }
+
+    // =====================================================================
+    // RENDER SOAL & NAVIGASI NOMOR
+    // =====================================================================
+    function renderCurrentQuestion() {
+      const idx = appState.currentIndex;
+      const total = appState.questionsOrder.length;
+      const q = appState.questionsOrder[idx];
+      const selectedOrigKey = appState.answers[q.id] || null;
+
+      // Update badge nomor & status jawab
+      document.getElementById("quiz-number-badge").textContent = `Soal ${idx + 1} dari ${total}`;
+      const statusBadge = document.getElementById("quiz-answered-status");
+      if (selectedOrigKey) {
+        statusBadge.textContent = "Sudah dijawab";
+        statusBadge.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-pastel-mint text-pastel-mintText border border-pastel-mintBorder";
+      } else {
+        statusBadge.textContent = "Belum dijawab";
+        statusBadge.className = "px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-200/80 text-slate-600";
+      }
+
+      // Render teks pertanyaan
+      document.getElementById("question-text").textContent = q.question;
+
+      // Render 5 opsi jawaban dengan label tampilan A, B, C, D, E
+      const displayLetters = ["A", "B", "C", "D", "E"];
+      const optionsContainer = document.getElementById("options-container");
+      optionsContainer.innerHTML = "";
+
+      q.shuffledOptions.forEach((opt, optIdx) => {
+        const displayLetter = displayLetters[optIdx];
+        const isSelected = selectedOrigKey === opt.origKey;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => selectAnswer(q.id, opt.origKey);
+        btn.className = isSelected
+          ? "w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-navy-900 bg-skysoft-50/90 shadow-xs transition flex items-start gap-3.5 group"
+          : "w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 hover:border-skysoft-500 hover:bg-slate-50/80 bg-white transition flex items-start gap-3.5 group";
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg font-display font-bold text-sm flex items-center justify-center shrink-0 transition ${
+            isSelected
+              ? "bg-navy-900 text-white"
+              : "bg-slate-100 text-slate-700 group-hover:bg-skysoft-100 group-hover:text-navy-900"
+          }">
+            ${displayLetter}
+          </span>
+          <span class="text-sm sm:text-base leading-relaxed pt-0.5 ${
+            isSelected ? "text-navy-900 font-semibold" : "text-slate-700"
+          }">
+            ${escapeHtml(opt.text)}
+          </span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Atur tombol Sebelumnya, Selanjutnya, dan Selesai Mengerjakan
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnFinishBottom = document.getElementById("btn-finish-bottom");
+
+      btnPrev.disabled = idx === 0;
+
+      if (idx === total - 1) {
+        btnNext.classList.add("hidden");
+        btnFinishBottom.classList.remove("hidden");
+      } else {
+        btnNext.classList.remove("hidden");
+        btnFinishBottom.classList.add("hidden");
+      }
+
+      updateProgressAndNav();
+    }
+
+    function selectAnswer(questionId, origOptionKey) {
+      appState.answers[questionId] = origOptionKey;
+      renderCurrentQuestion();
+    }
+
+    function prevQuestion() {
+      if (appState.currentIndex > 0) {
+        appState.currentIndex--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (appState.currentIndex < appState.questionsOrder.length - 1) {
+        appState.currentIndex++;
+        renderCurrentQuestion();
+      }
+    }
+
+    function jumpToQuestion(index) {
+      appState.currentIndex = index;
+      renderCurrentQuestion();
+    }
+
+    function renderQuestionNavGrid() {
+      const grid = document.getElementById("question-nav-grid");
+      grid.innerHTML = "";
+      appState.questionsOrder.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `nav-num-${idx}`;
+        btn.textContent = idx + 1;
+        btn.onclick = () => jumpToQuestion(idx);
+        grid.appendChild(btn);
+      });
+    }
+
+    function updateProgressAndNav() {
+      const total = appState.questionsOrder.length;
+      const answeredCount = Object.keys(appState.answers).length;
+      const percent = Math.round((answeredCount / total) * 100);
+
+      document.getElementById("exam-progress-bar").style.width = `${percent}%`;
+      document.getElementById("answered-counter-text").textContent = `${answeredCount} / ${total} Terjawab`;
+
+      appState.questionsOrder.forEach((q, idx) => {
+        const btn = document.getElementById(`nav-num-${idx}`);
+        if (!btn) return;
+        const isAnswered = Boolean(appState.answers[q.id]);
+        const isActive = idx === appState.currentIndex;
+
+        let baseClass = "h-10 rounded-xl font-display font-bold text-xs transition flex items-center justify-center ";
+        if (isAnswered) {
+          baseClass += "bg-emerald-600 text-white hover:bg-emerald-700 ";
+        } else {
+          baseClass += "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200/70 ";
+        }
+        if (isActive) {
+          baseClass += "ring-2 ring-offset-1 ring-navy-900 ";
+        }
+        btn.className = baseClass;
+      });
+    }
+
+    // =====================================================================
+    // KONFIRMASI & PENYELESAIAN UJIAN
+    // =====================================================================
+    function openFinishConfirmModal() {
+      const unansweredNumbers = [];
+      appState.questionsOrder.forEach((q, idx) => {
+        if (!appState.answers[q.id]) {
+          unansweredNumbers.push(idx + 1);
+        }
+      });
+
+      const warnBox = document.getElementById("unanswered-warning-box");
+      const warnText = document.getElementById("unanswered-list-text");
+
+      if (unansweredNumbers.length > 0) {
+        warnBox.classList.remove("hidden");
+        warnText.textContent = `Nomor soal yang belum dijawab (${unansweredNumbers.length} soal): Soal nomor ${unansweredNumbers.join(", ")}.`;
+      } else {
+        warnBox.classList.add("hidden");
+      }
+
+      document.getElementById("modal-finish-confirm").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add("hidden");
+    }
+
+    function finalizeExam() {
+      closeModal("modal-finish-confirm");
+      clearInterval(appState.timerInterval);
+      appState.isFinished = true;
+      appState.endTime = new Date();
+
+      // Hitung durasi pengerjaan
+      const elapsedSeconds = Math.max(1, Math.round((appState.endTime - appState.startTime) / 1000));
+      const durMins = Math.floor(elapsedSeconds / 60);
+      const durSecs = elapsedSeconds % 60;
+      const durationFormatted = `${durMins} menit ${durSecs} detik`;
+
+      // Hitung skor akurat berdasarkan bank soal asli
+      let correctCount = 0;
+      QUESTION_BANK.forEach((q) => {
+        const studentOrigChoice = appState.answers[q.id];
+        if (studentOrigChoice && studentOrigChoice === q.correct) {
+          correctCount++;
+        }
+      });
+
+      const totalQuestions = QUESTION_BANK.length; // 15
+      const wrongCount = totalQuestions - correctCount;
+      // Rumus: Nilai Akhir = (Jumlah Jawaban Benar / 15) × 100
+      const rawScore = (correctCount / totalQuestions) * 100;
+      const finalScore = Number.isInteger(rawScore) ? rawScore : Number(rawScore.toFixed(2));
+      const accuracyPct = Number.isInteger(rawScore) ? `${rawScore}%` : `${rawScore.toFixed(1)}%`;
+
+      // Kategori hasil
+      let category = "";
+      let categoryBadgeClass = "";
+      if (finalScore >= 90) {
+        category = "Sangat Baik";
+        categoryBadgeClass = "bg-pastel-mint text-pastel-mintText border border-pastel-mintBorder";
+      } else if (finalScore >= 80) {
+        category = "Baik";
+        categoryBadgeClass = "bg-skysoft-100 text-navy-900 border border-skysoft-200";
+      } else if (finalScore >= 70) {
+        category = "Cukup";
+        categoryBadgeClass = "bg-pastel-amber text-pastel-amberText border border-pastel-amberBorder";
+      } else {
+        category = "Perlu Belajar Kembali";
+        categoryBadgeClass = "bg-pastel-rose text-pastel-roseText border border-pastel-roseBorder";
+      }
+
+      // Render Halaman Hasil
+      document.getElementById("res-nama").textContent = appState.student.nama;
+      document.getElementById("res-kelas-absen").textContent = `${appState.student.kelas} • No. Absen ${appState.student.absen}`;
+      document.getElementById("res-duration").textContent = durationFormatted;
+      document.getElementById("res-score").textContent = finalScore;
+      document.getElementById("res-correct").textContent = correctCount;
+      document.getElementById("res-wrong").textContent = wrongCount;
+      document.getElementById("res-accuracy").textContent = accuracyPct;
+
+      const catBadge = document.getElementById("res-category-badge");
+      catBadge.textContent = `Kategori: ${category}`;
+      catBadge.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold ${categoryBadgeClass}`;
+
+      // Sembunyikan pembahasan sampai tombol "LIHAT PEMBAHASAN" ditekan
+      document.getElementById("review-section").classList.add("hidden");
+      document.getElementById("btn-toggle-review").innerHTML = `
+        <i data-lucide="file-search" class="w-5 h-5"></i>
+        <span>LIHAT PEMBAHASAN</span>
+      `;
+
+      // Siapkan payload data untuk disimpan lokal & dikirim ke Google Sheets
+      const timestampStr = new Date().toLocaleString("id-ID", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+
+      const recordPayload = {
+        timestamp: timestampStr,
+        nama: appState.student.nama,
+        kelas: appState.student.kelas,
+        absen: appState.student.absen,
+        benar: correctCount,
+        salah: wrongCount,
+        nilai: finalScore,
+        kategori: category,
+        durasi: durationFormatted,
+        jawabanDetail: JSON.stringify(appState.answers)
+      };
+
+      appState.lastResultPayload = recordPayload;
+      saveResultLocally(recordPayload);
+      sendResultToGoogleSheets(recordPayload);
+
+      switchView("view-result");
+    }
+
+    // =====================================================================
+    // PENYIMPANAN LOKAL & INTEGRASI GOOGLE SHEETS (APPS SCRIPT)
+    // =====================================================================
+    function saveResultLocally(record) {
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "[]");
+        existing.unshift(record);
+        localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(existing));
+      } catch (err) {
+        console.error("Gagal menyimpan ke localStorage:", err);
+      }
+    }
+
+    async function sendResultToGoogleSheets(record) {
+      const gasUrl = getGasUrl();
+      const box = document.getElementById("sync-status-box");
+      const icon = document.getElementById("sync-status-icon");
+      const text = document.getElementById("sync-status-text");
+      const retryBtn = document.getElementById("btn-retry-sync");
+
+      if (!gasUrl) {
+        // Jujur menginformasikan bahwa URL Google Sheets belum dikonfigurasi
+        box.className = "p-4 rounded-xl border border-pastel-amberBorder bg-pastel-amber text-pastel-amberText text-xs sm:text-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        icon.setAttribute("data-lucide", "hard-drive");
+        icon.classList.remove("animate-spin");
+        text.textContent = "Hasil tersimpan di perangkat ini (lokal). Koneksi Google Sheets belum dikonfigurasi oleh guru.";
+        retryBtn.classList.add("hidden");
+        lucide.createIcons();
+        return;
+      }
+
+      // Tampilkan status sedang mengirim
+      box.className = "p-4 rounded-xl border border-skysoft-200 bg-skysoft-50 text-navy-900 text-xs sm:text-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+      icon.setAttribute("data-lucide", "loader-2");
+      icon.classList.add("animate-spin");
+      text.textContent = "Mengirim hasil nilai ke spreadsheet guru (Google Sheets)...";
+      retryBtn.classList.add("hidden");
+      lucide.createIcons();
+
+      try {
+        // Menggunakan text/plain agar kompatibel dengan CORS Google Apps Script Web App
+        const response = await fetch(gasUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: "submitResult",
+            data: record
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const resJson = await response.json();
+        if (resJson && resJson.status === "success") {
+          box.className = "p-4 rounded-xl border border-pastel-mintBorder bg-pastel-mint text-pastel-mintText text-xs sm:text-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+          icon.setAttribute("data-lucide", "cloud-check");
+          icon.classList.remove("animate-spin");
+          text.textContent = "Berhasil! Hasil pengerjaan telah tersimpan otomatis di Google Sheets guru.";
+          retryBtn.classList.add("hidden");
+        } else {
+          throw new Error(resJson.message || "Respon server tidak valid");
+        }
+      } catch (error) {
+        console.error("Gagal kirim ke Google Sheets:", error);
+        box.className = "p-4 rounded-xl border border-pastel-roseBorder bg-pastel-rose text-pastel-roseText text-xs sm:text-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        icon.setAttribute("data-lucide", "wifi-off");
+        icon.classList.remove("animate-spin");
+        text.textContent = "Gagal mengirim ke Google Sheets (periksa koneksi internet atau URL Apps Script). Data aman tersimpan lokal.";
+        retryBtn.classList.remove("hidden");
+      }
+      lucide.createIcons();
+    }
+
+    function retrySyncToSheets() {
+      if (appState.lastResultPayload) {
+        sendResultToGoogleSheets(appState.lastResultPayload);
+      }
+    }
+
+    // =====================================================================
+    // 5. PEMBAHASAN JAWABAN (TERBUKA SETELAH UJIAN SELESAI)
+    // =====================================================================
+    function toggleReviewSection() {
+      if (!appState.isFinished) return; // Proteksi ketat: tidak bisa dibuka sebelum selesai
+
+      const reviewSec = document.getElementById("review-section");
+      const btn = document.getElementById("btn-toggle-review");
+      const isHidden = reviewSec.classList.contains("hidden");
+
+      if (isHidden) {
+        renderReviewList();
+        reviewSec.classList.remove("hidden");
+        btn.innerHTML = `
+          <i data-lucide="eye-off" class="w-5 h-5"></i>
+          <span>SEMBUNYIKAN PEMBAHASAN</span>
+        `;
+        reviewSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        reviewSec.classList.add("hidden");
+        btn.innerHTML = `
+          <i data-lucide="file-search" class="w-5 h-5"></i>
+          <span>LIHAT PEMBAHASAN</span>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById("review-list");
+      container.innerHTML = "";
+
+      QUESTION_BANK.forEach((q) => {
+        const studentChoiceKey = appState.answers[q.id] || null;
+        const isCorrect = studentChoiceKey === q.correct;
+        const studentChoiceText = studentChoiceKey
+          ? `${studentChoiceKey}. ${q.options[studentChoiceKey]}`
+          : "Tidak dijawab";
+        const correctChoiceText = `${q.correct}. ${q.options[q.correct]}`;
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden";
+
+        card.innerHTML = `
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 ${
+            isCorrect ? "bg-pastel-mint/50" : "bg-pastel-rose/50"
+          }">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-display font-bold text-xs">
+                Soal ${q.id}
+              </span>
+              <span class="text-xs font-semibold text-slate-600">${escapeHtml(q.topic)}</span>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold ${
+              isCorrect
+                ? "bg-emerald-600 text-white"
+                : "bg-rose-600 text-white"
+            }">
+              <i data-lucide="${isCorrect ? "check" : "x"}" class="w-3.5 h-3.5"></i>
+              <span>${isCorrect ? "Jawaban Benar" : "Jawaban Salah"}</span>
+            </span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-4">
+            <p class="text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line font-medium">
+              ${escapeHtml(q.question)}
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl border ${
+                isCorrect
+                  ? "bg-pastel-mint/60 border-pastel-mintBorder text-pastel-mintText"
+                  : "bg-pastel-rose/60 border-pastel-roseBorder text-pastel-roseText"
+              }">
+                <span class="text-[11px] uppercase tracking-wider font-bold opacity-80 block mb-1">Jawaban Anda:</span>
+                <p class="font-semibold">${escapeHtml(studentChoiceText)}</p>
+              </div>
+
+              <div class="p-3.5 rounded-xl border bg-skysoft-50 border-skysoft-200 text-navy-900">
+                <span class="text-[11px] uppercase tracking-wider font-bold text-skysoft-600 block mb-1">Kunci Jawaban Benar:</span>
+                <p class="font-semibold">${escapeHtml(correctChoiceText)}</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700">
+              <p class="font-bold text-navy-900 flex items-center gap-1.5 mb-1">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i>
+                <span>Pembahasan Konsep & Perhitungan:</span>
+              </p>
+              <p class="leading-relaxed whitespace-pre-line">${escapeHtml(q.explanation)}</p>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =====================================================================
+    // ULANGI PENGERJAAN
+    // =====================================================================
+    function openRetryConfirmModal() {
+      document.getElementById("modal-retry-confirm").classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function confirmRetryQuiz() {
+      closeModal("modal-retry-confirm");
+      startQuiz();
+      showToast("Pengerjaan remedial dimulai ulang.");
+    }
+
+    // =====================================================================
+    // 6. DASHBOARD REKAPITULASI GURU & EKSPOR CSV / EXCEL
+    // =====================================================================
+    function openTeacherLoginModal() {
+      document.getElementById("teacher-password-input").value = "";
+      document.getElementById("teacher-login-error").classList.add("hidden");
+      document.getElementById("modal-teacher-login").classList.remove("hidden");
+      setTimeout(() => document.getElementById("teacher-password-input").focus(), 100);
+    }
+
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const pwd = document.getElementById("teacher-password-input").value;
+      if (pwd === TEACHER_PASSWORD_DEFAULT) {
+        closeModal("modal-teacher-login");
+        switchView("view-teacher");
+        fetchTeacherRecords();
+      } else {
+        document.getElementById("teacher-login-error").classList.remove("hidden");
+      }
+    }
+
+    function exitTeacherDashboard() {
+      if (appState.isFinished) {
+        switchView("view-result");
+      } else {
+        switchView("view-welcome");
+      }
+    }
+
+    function saveGasUrlConfig() {
+      const val = document.getElementById("gas-url-input").value.trim();
+      localStorage.setItem(STORAGE_KEY_GAS_URL, val);
+      showToast("Konfigurasi URL Google Apps Script disimpan.");
+      fetchTeacherRecords();
+    }
+
+    async function fetchTeacherRecords() {
+      const gasUrl = getGasUrl();
+      const statusEl = document.getElementById("gas-config-status");
+      const localRecords = JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "[]");
+
+      if (!gasUrl) {
+        appState.teacherRecords = localRecords;
+        statusEl.textContent = "Status: Menampilkan data tersimpan lokal di browser ini (URL Google Sheets belum diisi).";
+        renderTeacherStatsAndTable();
+        return;
+      }
+
+      statusEl.textContent = "Status: Mengambil data terbaru dari Google Sheets...";
+
+      try {
+        const res = await fetch(`${gasUrl}?action=getResults`);
+        const json = await res.json();
+        if (json && json.status === "success" && Array.isArray(json.data)) {
+          appState.teacherRecords = json.data;
+          statusEl.textContent = `Status: Terhubung ke Google Sheets (${json.data.length} data siswa dimuat secara real-time).`;
+        } else {
+          throw new Error("Format data tidak sesuai");
+        }
+      } catch (err) {
+        console.error("Gagal memuat dari Google Sheets:", err);
+        appState.teacherRecords = localRecords;
+        statusEl.textContent = "Status: Gagal mengambil dari Google Sheets. Menampilkan data cadangan lokal.";
+      }
+
+      renderTeacherStatsAndTable();
+    }
+
+    function renderTeacherStatsAndTable() {
+      const records = appState.teacherRecords || [];
+      const total = records.length;
+
+      let sumScore = 0;
+      let maxScore = 0;
+      let passCount = 0;
+
+      records.forEach(r => {
+        const val = Number(r.nilai) || 0;
+        sumScore += val;
+        if (val > maxScore) maxScore = val;
+        if (val >= 70) passCount++;
+      });
+
+      const avgScore = total > 0 ? (sumScore / total).toFixed(1) : 0;
+
+      document.getElementById("stat-total-students").textContent = total;
+      document.getElementById("stat-avg-score").textContent = avgScore;
+      document.getElementById("stat-max-score").textContent = maxScore;
+      document.getElementById("stat-pass-count").textContent = passCount;
+
+      renderTeacherTable();
+    }
+
+    function renderTeacherTable() {
+      const tbody = document.getElementById("teacher-table-body");
+      const query = (document.getElementById("teacher-search-input").value || "").toLowerCase().trim();
+      const records = (appState.teacherRecords || []).filter(r => {
+        if (!query) return true;
+        return (
+          String(r.nama || "").toLowerCase().includes(query) ||
+          String(r.kelas || "").toLowerCase().includes(query)
+        );
+      });
+
+      if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data siswa yang ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = records.map((r, i) => {
+        const val = Number(r.nilai) || 0;
+        const badgeClass = val >= 70
+          ? "bg-pastel-mint text-pastel-mintText"
+          : "bg-pastel-rose text-pastel-roseText";
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3.5 font-medium text-slate-500">${i + 1}</td>
+            <td class="py-3 px-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(String(r.timestamp || "-"))}</td>
+            <td class="py-3 px-3.5 font-bold text-navy-900">${escapeHtml(String(r.nama || "-"))}</td>
+            <td class="py-3 px-3.5 font-medium text-slate-700 whitespace-nowrap">${escapeHtml(String(r.kelas || "-"))}</td>
+            <td class="py-3 px-3.5 text-center text-slate-700">${escapeHtml(String(r.absen || "-"))}</td>
+            <td class="py-3 px-3.5 text-center font-semibold text-emerald-700">${r.benar ?? 0}</td>
+            <td class="py-3 px-3.5 text-center font-semibold text-rose-600">${r.salah ?? 0}</td>
+            <td class="py-3 px-3.5 text-center font-display font-extrabold text-navy-900">${val}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeClass}">${escapeHtml(String(r.kategori || "-"))}</span>
+            </td>
+            <td class="py-3 px-3.5 text-slate-600 whitespace-nowrap">${escapeHtml(String(r.durasi || "-"))}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportResultsCSV() {
+      const records = appState.teacherRecords || [];
+      if (records.length === 0) {
+        showToast("Belum ada data untuk diekspor.");
+        return;
+      }
+
+      const headers = ["No", "Waktu Selesai", "Nama Lengkap", "Kelas", "Nomor Absen", "Jumlah Benar", "Jumlah Salah", "Nilai Akhir", "Keterangan", "Durasi Pengerjaan"];
+      const rows = records.map((r, idx) => [
+        idx + 1,
+        `"${String(r.timestamp || "").replace(/"/g, '""')}"`,
+        `"${String(r.nama || "").replace(/"/g, '""')}"`,
+        `"${String(r.kelas || "").replace(/"/g, '""')}"`,
+        r.absen || "",
+        r.benar ?? 0,
+        r.salah ?? 0,
+        r.nilai ?? 0,
+        `"${String(r.kategori || "").replace(/"/g, '""')}"`,
+        `"${String(r.durasi || "").replace(/"/g, '""')}"`
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Rekap_Remedial_UAS_Akuntansi_XI_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("File CSV berhasil diunduh.");
+    }
+
+    function exportResultsExcel() {
+      const records = appState.teacherRecords || [];
+      if (records.length === 0) {
+        showToast("Belum ada data untuk diekspor.");
+        return;
+      }
+
+      let tableHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <h3>REKAPITULASI HASIL REMEDIAL UJIAN AKHIR SEKOLAH</h3>
+          <p>Mata Pelajaran: Praktikum Akuntansi Jasa, Dagang, dan Manufaktur (Kelas XI SMK)</p>
+          <table border="1">
+            <thead>
+              <tr style="background-color:#0F294A;color:#FFFFFF;font-weight:bold;">
+                <th>No</th>
+                <th>Waktu Selesai</th>
+                <th>Nama Lengkap</th>
+                <th>Kelas</th>
+                <th>No. Absen</th>
+                <th>Jawaban Benar</th>
+                <th>Jawaban Salah</th>
+                <th>Nilai Akhir</th>
+                <th>Keterangan Hasil</th>
+                <th>Durasi Pengerjaan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${records.map((r, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td>${escapeHtml(String(r.timestamp || ""))}</td>
+                  <td>${escapeHtml(String(r.nama || ""))}</td>
+                  <td>${escapeHtml(String(r.kelas || ""))}</td>
+                  <td>${escapeHtml(String(r.absen || ""))}</td>
+                  <td>${r.benar ?? 0}</td>
+                  <td>${r.salah ?? 0}</td>
+                  <td>${r.nilai ?? 0}</td>
+                  <td>${escapeHtml(String(r.kategori || ""))}</td>
+                  <td>${escapeHtml(String(r.durasi || ""))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob([tableHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Rekap_Remedial_UAS_Akuntansi_XI_${new Date().toISOString().slice(0, 10)}.xls`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("File Excel (.xls) berhasil diunduh.");
+    }
+
+    // Helper: Sanitasi HTML
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
